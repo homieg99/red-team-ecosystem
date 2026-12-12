@@ -47,9 +47,16 @@ Master Operator's chat is **private**: no other agent can see it.
 >    won't be found until you point the app at its folder here. You can check what
 >    the app found in the **Toolbox 🧰**.
 >
-> **The only two agents that work right away, with nothing to install:** the
-> **MITRE ATT&CK Heatmap** and the **Leaked Credential Scanner** (that one just
-> needs your own free HIBP API key, pasted into Settings).
+> **Only one agent works right away with nothing to install or set up:** the
+> **MITRE ATT&CK Heatmap**.
+>
+> The **Leaked Credential Scanner** also needs no tool installed, but **you have to
+> get your own API key** for it: sign up at
+> [haveibeenpwned.com/API/Key](https://haveibeenpwned.com/API/Key), buy a **"Pwned
+> 2"** (or higher) subscription — this is a **paid** key, not free, and it's
+> required for domain breach search — then **generate the key and paste it into
+> Settings ⚙️** in the app. The key is yours; the app never creates or provides one
+> for you.
 >
 > If a tool isn't installed, the app stays in **Learn mode** — it shows you the
 > exact command it *would* run, but runs nothing. Nothing breaks; you just won't
@@ -187,8 +194,11 @@ lean on Docker (switch the engine to **Docker** mode), while the rest install
 natively.
 
 The **Leaked Credential Scanner** needs no install — it runs natively in-app.
-Put your **HIBP API key** in Settings (a **Pwned 2** subscription is required for
-domain search), open the agent, and enter a domain. You can override the key or
+First **get your own HIBP API key**: register at
+[haveibeenpwned.com/API/Key](https://haveibeenpwned.com/API/Key), buy a **Pwned 2**
+(or higher) subscription (a **paid** key — required for domain breach search), and
+generate the key. Then put that **HIBP API key** in Settings, open the agent, and
+enter a domain. You can override the key or
 domain per scan. Results list compromised accounts by risk, breach names, and
 recency, with CSV export. Only scan domains you are authorized to assess.
 
