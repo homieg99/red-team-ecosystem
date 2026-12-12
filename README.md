@@ -29,6 +29,21 @@ Master Operator's chat is **private**: no other agent can see it.
 | 6 | 🕸️ OWASP Nettacker | `nettacker` | Automated recon & vuln scanning (heavy: Docker) |
 | 7 | 💣 Exploit-DB | `searchsploit` | Link hub to exploit-db.com **and** local `searchsploit` search when installed |
 
+> ### ⚠️ You must install the tools yourself
+> This app is a **console that drives security tools you already have installed** —
+> it does **not** install them for you, and the AI operator will **never**
+> download, install, or set up any tool on your machine. For an agent to actually
+> run (in Native or Docker mode), its underlying tool must already be present:
+> `theHarvester`, `john`, `bloodhound-python`, `nettacker`, `searchsploit`, or the
+> relevant Docker image. If a tool isn't installed, that agent shows **"not
+> detected"** and the operator falls back to **Learn mode** — it explains and shows
+> the exact command it *would* run, but executes nothing.
+>
+> The only agents that work with **no install** are the two built-ins: the
+> **MITRE ATT&CK Heatmap** and the **Leaked Credential Scanner** (which just needs
+> your own HIBP API key). See [Installing the tools](#installing-the-tools-guidance-not-assumptions)
+> below — installing them is on you.
+
 ---
 
 ## Platforms
