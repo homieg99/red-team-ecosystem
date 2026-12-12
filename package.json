@@ -1,0 +1,50 @@
+{
+  "name": "red-team-ecosystem",
+  "version": "1.5.9",
+  "description": "Gamified Red Team Ecosystem — six AI security agents for authorized security testing and research.",
+  "author": "Red Team Ecosystem",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "node scripts/banner.js && npm run build:renderer && electron .",
+    "build:renderer": "node scripts/prebuild.js && esbuild src/renderer.jsx --bundle --outfile=renderer/app.js --loader:.jsx=jsx --format=iife --jsx=automatic --minify",
+    "test": "node --test",
+    "check": "node --check main.js && node --check preload.js",
+    "verify": "npm run check && npm test && npm run build:renderer",
+    "dist": "npm run build:renderer && electron-builder"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0",
+    "esbuild": "^0.24.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.redteam.ecosystem",
+    "productName": "Red Team Ecosystem",
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**",
+      "renderer/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "category": "Development"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.png"
+    }
+  }
+}

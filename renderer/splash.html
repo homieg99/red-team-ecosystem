@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';" />
+  <style>
+    :root { --red: #ff3b3b; --red-deep: #b3121a; --red-bright: #ff6a6a; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      background: radial-gradient(120% 120% at 50% 40%, #1e0709 0%, #0a0203 70%);
+      color: #f6e6e6; font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%; border: 1px solid #451a20;
+    }
+    .mark {
+      width: 66px; height: 66px; border-radius: 50%;
+      border: 3px solid var(--red); position: relative; margin-bottom: 20px;
+      box-shadow: 0 0 26px rgba(255,59,59,.55); animation: pulse 1.6s ease-in-out infinite;
+    }
+    .mark::before, .mark::after {
+      content: ""; position: absolute; background: var(--red);
+    }
+    .mark::before { left: 50%; top: -12px; width: 2px; height: 14px; transform: translateX(-50%); box-shadow: 0 90px 0 var(--red); }
+    .mark::after { top: 50%; left: -12px; height: 2px; width: 14px; transform: translateY(-50%); box-shadow: 90px 0 0 var(--red); }
+    .dot { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; background: var(--red-bright); border-radius: 50%; transform: translate(-50%,-50%); }
+    .title { font-size: 15px; letter-spacing: 4px; color: var(--red); font-weight: 800; text-transform: uppercase; }
+    .sub { font-size: 10.5px; letter-spacing: 3px; color: #9c7275; margin-top: 6px; text-transform: uppercase; }
+    .banner {
+      margin-top: 26px; font-size: 13px; color: #f6e6e6; font-style: italic;
+      opacity: 0; animation: fadein .9s ease forwards .4s; text-align: center; max-width: 82%;
+    }
+    .banner b { color: var(--red-bright); font-style: normal; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 22px rgba(255,59,59,.45); } 50% { box-shadow: 0 0 34px rgba(255,59,59,.85); } }
+    @keyframes fadein { to { opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div class="mark"><span class="dot"></span></div>
+  <div class="title">Red Team Ecosystem</div>
+  <div class="sub">Authorized Testing · Research Only</div>
+  <div class="banner">“At any time, at any place, our snipers can drop you. <b>Have a nice day.</b>”</div>
+</body>
+</html>

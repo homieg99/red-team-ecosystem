@@ -1,0 +1,5 @@
+node_modules/
+dist/
+renderer/app.js
+*.log
+.DS_Store

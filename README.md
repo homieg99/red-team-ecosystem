@@ -1,0 +1,184 @@
+# 🔴 Red Team Ecosystem
+
+A gamified desktop console of **seven AI security agents**, each wrapping a real
+offensive-security tool. Companion to the Blue Team Ecosystem — identical
+architecture and behaviour, red-themed. **For authorized security testing and
+research only.**
+
+Talk to any agent in plain English. Its **AI operator** plans the actual
+command(s), starts scans small, streams the output live, explains the results,
+and asks a clarifying question when it needs one. A **Master Operator** greets
+you ("Hello, Pilot"), explains everything, and routes you to the right agent.
+
+Every agent (and the Master Operator) has a right-side panel with a **summary**
+on top and a **"Talk to the AI"** chat below it for advisory questions —
+concepts, flags, reading output — separate from the command operator. The
+Master Operator's chat is **private**: no other agent can see it.
+
+---
+
+## The seven agents
+
+| # | Agent | Real tool | Notes |
+|---|-------|-----------|-------|
+| 1 | 🎯 MITRE ATT&CK Heatmap | *(built-in)* | Educational TTP explorer — no external command runs; links to attack.mitre.org |
+| 2 | 🌾 theHarvester | `theHarvester` | OSINT emails / subdomains / hosts (pip) |
+| 3 | 🔑 Leaked Credential Scanner | *(built-in, HIBP)* | Native domain breach search — enter a HIBP key + domain (Pwned 2 subscription) |
+| 4 | 🔓 John the Ripper | `john` | Password audit — **authorized / your own hashes only** |
+| 5 | 🩸 BloodHound | `bloodhound-python` | AD attack-path mapping (heavy: Docker + Neo4j) |
+| 6 | 🕸️ OWASP Nettacker | `nettacker` | Automated recon & vuln scanning (heavy: Docker) |
+| 7 | 💣 Exploit-DB | `searchsploit` | Link hub to exploit-db.com **and** local `searchsploit` search when installed |
+
+---
+
+## Platforms
+
+Runs on **Windows, macOS, and Linux**. You can either grab a prebuilt installer
+from the [Releases](../../releases) page or run it from source.
+
+| OS | Installer (from Releases) | Build it yourself |
+|----|---------------------------|-------------------|
+| **Windows** | `.exe` (NSIS) | `npm run dist` → `dist/*.exe` |
+| **macOS** | `.dmg` | `npm run dist` → `dist/*.dmg` |
+| **Linux** | `.AppImage` | `npm run dist` → `dist/*.AppImage` |
+
+> electron-builder packages for the OS you run it on. To get all three, run
+> `npm run dist` on each platform (or use CI). macOS/Windows installers are
+> unsigned, so you may need to approve them on first launch (macOS:
+> right-click → Open; Windows: "More info" → "Run anyway").
+
+## Quick start (run from source)
+
+Requires **Node 24** (works on 20+) on Windows, macOS, or Linux.
+
+```bash
+npm install
+npm start
+```
+
+`npm start` bundles the renderer (`src/renderer.jsx` → `renderer/app.js`) and
+launches Electron.
+
+Other scripts:
+
+```bash
+npm run verify          # node --check + unit tests + renderer build (the pre-package gate)
+npm test                # unit tests only
+npm run build:renderer  # rebuild the React bundle
+npm run dist            # package an installer for the current OS (electron-builder)
+```
+
+---
+
+## How it works
+
+- **Engine modes** (top bar): **Learn** (explain only, never execute) ·
+  **Native** (run installed tools) · **Docker** (run via container images).
+- **Execute-for-real** toggle — OFF by default. Commands only actually run when
+  it's ON **and** the mode is Native/Docker **and** the scope guard clears the
+  target. Otherwise you get a dry run showing the exact command.
+- **Scope allowlist guard** — private/lab/loopback ranges (`10/8`, `192.168/16`,
+  `172.16/12`, `127/8`, `169.254/16`, `::1`, `fe80::/10`, `*.local`, `*.lab`,
+  `*.test`, `localhost`) are auto-allowed. Public targets are **blocked** unless
+  you add them to the allowlist in Settings (supports `*.example.com`). URL
+  targets have their host extracted before evaluation.
+- **Scan timeout** — long by default (**20 min**, configurable). On timeout you
+  get the **partial output** plus a clear `⏱ timed out` note — never a null exit.
+- **Operator history** (center bar) — **+ New**, chat switcher chips, and a
+  **THIS AGENT / ALL (MEMORY)** scope toggle. Everything persists to disk
+  (`userData/red-team-state.json`).
+- **Talk to the AI** (right panel) — each agent's right panel shows a summary on
+  top and an advisory AI chat below. The **Master Operator** has its own chat
+  too, kept private from every other agent.
+- **Optional LLM operator** — add an Anthropic API key in Settings for richer
+  plans, summaries, and the right-side AI chats. Without a key, the built-in
+  deterministic planner (and a helpful chat fallback) is used.
+- **Launch banner** — a red splash screen greets you before the window opens,
+  and the same banner prints in your terminal on `npm start`.
+
+---
+
+## Architecture
+
+```
+main.js            Electron main + IPC (owns state, streams runs, splash window)
+preload.js         contextBridge — minimal, explicit API surface
+src/renderer.jsx   React UI  ──esbuild──▶  renderer/app.js
+renderer/index.html  console shell + red theme
+renderer/splash.html launch splash screen (shown before the main window)
+scripts/banner.js  terminal banner printed on `npm start`
+lib/
+  scope.js         allowlist guard (private auto-allow, URL host extraction)
+  store.js         history, sessions, settings, assistant chats, disk persistence
+  tools.js         PATH-independent tool detection + registry
+  engine.js        AI operator planner, modes, scope enforcement, timeout runner
+  hibp.js          native HIBP domain breach scanner (agent #3)
+test/              unit tests for every lib module (node --test)
+docker/            headless verification image (tests + renderer build)
+.github/           CI (check → test → build)
+build/icon.png     red app / taskbar icon
+```
+
+Business logic lives in `lib/` and is fully unit-tested; `main.js` is thin glue.
+
+---
+
+## Windows notes (gotchas already solved)
+
+- **PATH at launch is stale**, so detection never relies on it alone. Order:
+  1. `where` / `which`
+  2. known install dirs
+  3. **Go bins** — `go env GOPATH` and `go env GOBIN` are queried **separately**
+     (an empty `GOBIN` misaligns output if combined)
+  4. **Python scripts dir** — `py -c "import sysconfig; print(sysconfig.get_path('scripts'))"`
+  5. a configurable **Tool folder** in Settings
+  The resolved path and method are shown in the **Toolbox** (🧰).
+- **Script-style tools** (a cloned repo run via `py tool.py`, not an installed
+  command) use a `type: py` runner with the script's folder as the working dir.
+- **UTF-8 is forced on every child process** (`PYTHONIOENCODING=utf-8`,
+  `PYTHONUTF8=1`) so Python tools don't crash printing Unicode banners on cp1252.
+- **Agent IDs are stable internally** (id → display tag → real CLI name), so
+  renaming a display name or swapping a tool never breaks detection or history.
+
+### Installing the tools (guidance, not assumptions)
+
+Package managers are often **not on PATH**, and `choco` needs an **admin** shell.
+Install what you need, then confirm each shows up in the Toolbox:
+
+```powershell
+pip install theHarvester
+pip install bloodhound          # BloodHound Python collector
+pip install OWASP-Nettacker     # or run via Docker (recommended)
+choco install johntheripper     # admin PowerShell required
+# Exploit-DB / searchsploit (optional — the agent links out without it):
+#   Linux:  sudo apt install exploitdb
+#   Any OS: git clone https://gitlab.com/exploit-database/exploitdb  (point the Tool folder at it)
+```
+
+**BloodHound** and **Nettacker** are the heavy installs. BloodHound needs a
+**Neo4j** database; Nettacker is cleanest via **Docker**. Expect those two to
+lean on Docker (switch the engine to **Docker** mode), while the rest install
+natively.
+
+The **Leaked Credential Scanner** needs no install — it runs natively in-app.
+Put your **HIBP API key** in Settings (a **Pwned 2** subscription is required for
+domain search), open the agent, and enter a domain. You can override the key or
+domain per scan. Results list compromised accounts by risk, breach names, and
+recency, with CSV export. Only scan domains you are authorized to assess.
+
+**Exploit-DB** works as a reference hub with **no install** — the right panel
+links straight to exploit-db.com, its search, and the Google Hacking DB. Install
+the `exploitdb` package if you also want local `searchsploit` queries from the
+operator.
+
+---
+
+## ⚠️ Authorized use only
+
+These are dual-use tools. Only point them at systems you **own** or have
+**explicit written permission** to test. The scope allowlist and the
+execute-for-real toggle exist to keep you on the right side of that line — they
+are **not** a substitute for authorization. John the Ripper is for your own or
+explicitly authorized hashes only.
+
+MIT licensed. See `LICENSE`.
