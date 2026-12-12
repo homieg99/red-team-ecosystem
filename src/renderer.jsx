@@ -44,7 +44,7 @@ const AGENTS = [
     ] },
 ];
 
-const MASTER_SUMMARY = 'The Master Operator is your starting point — it greets you, explains the ecosystem and controls, and routes you to the right agent via the cards in the center. Use the chat below to talk to the Master Operator directly (ask where to start, how the scope guard works, which agent fits your goal). This conversation is private to the Master Operator — no other agent can see it. Note: each agent needs its underlying tool already installed on your machine — this app runs tools, it does not install them, and nothing is auto-downloaded.';
+const MASTER_SUMMARY = 'The Master Operator is your starting point — it greets you, explains the ecosystem and controls, and routes you to the right agent via the cards in the center. Use the chat below to talk to the Master Operator directly (ask where to start, how the scope guard works, which agent fits your goal). This conversation is private to the Master Operator — no other agent can see it. Important: this app runs security tools, it does NOT install them, and the AI never downloads anything. For an agent to work you must (1) install its tool yourself, then (2) tell the app where it is in Settings → Tool folder. If a tool is not installed or not found, the agent shows "not detected" and stays in Learn mode (it shows the command but runs nothing). Only the MITRE ATT&CK Heatmap and the Leaked Credential Scanner work with nothing to install.';
 
 // Blue-style card metadata: category line, accent color (red-family), clearance
 // level + bar fill. Decorative flavor to match the reference dashboard.
