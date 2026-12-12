@@ -1,6 +1,6 @@
 {
   "name": "red-team-ecosystem",
-  "version": "1.5.9",
+  "version": "1.6.0",
   "description": "Gamified Red Team Ecosystem — six AI security agents for authorized security testing and research.",
   "author": "Red Team Ecosystem",
   "license": "MIT",

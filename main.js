@@ -35,33 +35,81 @@ function detectOpts() {
 }
 
 // ---- Optional LLM operator (only used if an API key is set) --------------
+// Supports BOTH OpenAI and Anthropic (Claude). The provider is chosen from the
+// explicit setting, or auto-detected from the key prefix: sk-ant-... = Claude,
+// anything else starting sk-... = OpenAI.
+function detectProvider() {
+  const explicit = (STATE.settings.apiProvider || '').toLowerCase();
+  if (explicit === 'openai' || explicit === 'anthropic') return explicit;
+  const key = STATE.settings.apiKey || '';
+  if (key.startsWith('sk-ant-')) return 'anthropic';
+  if (key.startsWith('sk-')) return 'openai';
+  return 'anthropic'; // default
+}
+
+function defaultModelFor(provider) {
+  return provider === 'openai' ? 'gpt-4o' : 'claude-sonnet-4-6';
+}
+
 function llmComplete(system, user) {
   return new Promise((resolve) => {
     const key = STATE.settings.apiKey;
     if (!key) return resolve(null);
-    const body = JSON.stringify({
-      model: STATE.settings.model || 'claude-sonnet-4-6',
-      max_tokens: 700,
-      system,
-      messages: [{ role: 'user', content: user }],
-    });
-    const req = https.request({
-      hostname: 'api.anthropic.com',
-      path: '/v1/messages',
-      method: 'POST',
-      headers: {
+    const provider = detectProvider();
+    const model = STATE.settings.model || defaultModelFor(provider);
+
+    let hostname;
+    let path;
+    let headers;
+    let body;
+
+    if (provider === 'openai') {
+      hostname = 'api.openai.com';
+      path = '/v1/chat/completions';
+      body = JSON.stringify({
+        model,
+        max_tokens: 700,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: user },
+        ],
+      });
+      headers = {
+        'content-type': 'application/json',
+        authorization: `Bearer ${key}`,
+        'content-length': Buffer.byteLength(body),
+      };
+    } else {
+      hostname = 'api.anthropic.com';
+      path = '/v1/messages';
+      body = JSON.stringify({
+        model,
+        max_tokens: 700,
+        system,
+        messages: [{ role: 'user', content: user }],
+      });
+      headers = {
         'content-type': 'application/json',
         'x-api-key': key,
         'anthropic-version': '2023-06-01',
         'content-length': Buffer.byteLength(body),
-      },
-    }, (res) => {
+      };
+    }
+
+    const req = https.request({ hostname, path, method: 'POST', headers }, (res) => {
       let data = '';
       res.on('data', (d) => { data += d; });
       res.on('end', () => {
         try {
           const j = JSON.parse(data);
-          const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n');
+          let text = null;
+          if (provider === 'openai') {
+            text = ((j.choices || [])[0] || {}).message
+              ? j.choices[0].message.content
+              : null;
+          } else {
+            text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n');
+          }
           resolve(text || null);
         } catch (_e) { resolve(null); }
       });
@@ -314,7 +362,7 @@ function assistantSystem(ctxId) {
 function assistantFallback(ctxId, text) {
   const who = CTX_DESC[ctxId] || 'this agent';
   return (
-    `No Anthropic API key is set, so the live AI isn't available here yet — add one in Settings ⚙️ to chat.\n\n` +
+    `No AI API key is set, so the live AI isn't available here yet — add your OpenAI or Claude key in Settings ⚙️ to chat.\n\n` +
     `In the meantime: this is ${who}. ` +
     (ctxId === 'master'
       ? 'Use the agent cards to jump into a tool.'

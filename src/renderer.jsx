@@ -785,8 +785,20 @@ function Settings({ settings, onSave, onClose }) {
           <textarea value={allowText} onChange={(e) => setAllowText(e.target.value)} placeholder={'scanme.nmap.org\n*.your-lab.example'} />
         </div>
         <div className="field">
-          <label>Anthropic API key (optional) — enables the LLM operator for richer plans & summaries</label>
-          <input type="password" placeholder="sk-ant-…" value={s.apiKey} onChange={(e) => setS({ ...s, apiKey: e.target.value })} />
+          <label>AI provider — powers the Master Operator & AI operators (OpenAI or Claude)</label>
+          <select value={s.apiProvider || 'auto'} onChange={(e) => setS({ ...s, apiProvider: e.target.value })}>
+            <option value="auto">Auto-detect from key</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+          </select>
+        </div>
+        <div className="field">
+          <label>AI API key — your own OpenAI (sk-…) or Claude (sk-ant-…) key. Required for the AI chat & smart command planning.</label>
+          <input type="password" placeholder="sk-… (OpenAI) or sk-ant-… (Claude)" value={s.apiKey} onChange={(e) => setS({ ...s, apiKey: e.target.value })} />
+        </div>
+        <div className="field">
+          <label>Model (optional) — leave blank for the provider default (gpt-4o / claude-sonnet-4-6)</label>
+          <input type="text" placeholder="gpt-4o  or  claude-sonnet-4-6" value={s.model || ''} onChange={(e) => setS({ ...s, model: e.target.value })} />
         </div>
         <div className="field">
           <label>Execute for real</label>

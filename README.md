@@ -58,6 +58,28 @@ Master Operator's chat is **private**: no other agent can see it.
 > Settings ⚙️** in the app. The key is yours; the app never creates or provides one
 > for you.
 >
+> ### 🔑 And one more key — an AI API key (for the AI brain)
+>
+> The **Master Operator** and the per-agent **AI operators** (the part that
+> understands your plain-English request and figures out the command to run) are
+> powered by an AI model. To turn that on, paste **your own AI API key** into
+> **Settings ⚙️**. The app supports **both OpenAI and Claude** — use whichever you
+> have:
+>
+> - **OpenAI** — key starts with `sk-…`, get one at
+>   [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+> - **Claude (Anthropic)** — key starts with `sk-ant-…`, get one at
+>   [console.anthropic.com](https://console.anthropic.com/settings/keys)
+>
+> Pick the provider in Settings (or leave it on **Auto-detect**, which figures it
+> out from the key). This key is **separate from** the HIBP key above, it's
+> **yours** (the app never provides one), and it's **pay-as-you-go** through your
+> own OpenAI or Anthropic account.
+>
+> Without this key the app still opens and the tools can still run, but the AI
+> chat and the smart "turn my sentence into a command" help won't work — you'd be
+> driving the tools with the basic built-in helper instead of the full AI.
+>
 > If a tool isn't installed, the app stays in **Learn mode** — it shows you the
 > exact command it *would* run, but runs nothing. Nothing breaks; you just won't
 > get live results until the tool is installed and found.
@@ -123,9 +145,11 @@ npm run dist            # package an installer for the current OS (electron-buil
 - **Talk to the AI** (right panel) — each agent's right panel shows a summary on
   top and an advisory AI chat below. The **Master Operator** has its own chat
   too, kept private from every other agent.
-- **Optional LLM operator** — add an Anthropic API key in Settings for richer
-  plans, summaries, and the right-side AI chats. Without a key, the built-in
-  deterministic planner (and a helpful chat fallback) is used.
+- **AI operator (OpenAI or Claude)** — add your own OpenAI or Anthropic API key in
+  Settings for the Master Operator, richer plans, summaries, and the right-side AI
+  chats. The provider is auto-detected from the key (or set it explicitly).
+  Without a key, the built-in deterministic planner (and a helpful chat fallback)
+  is used.
 - **Launch banner** — a red splash screen greets you before the window opens,
   and the same banner prints in your terminal on `npm start`.
 
